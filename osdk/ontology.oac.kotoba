@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-partners
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.partnerrecruitmentscreening.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-partners")
+  (:iri-base "https://itonami.cloud/ns/partner-recruitment-screening#")
+
+  (class :partner-recruitment-screening/PartnerApplicant
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/pitchText :partner-recruitment-screening/countryCode :partner-recruitment-screening/submittedAt :partner-recruitment-screening/identityVerified])
+    (:invariant "ScreeningAdvisor must never directly create or modify a TerritoryGrant; all grants require PartnerGovernor approval.")
+    (:meaning "Sealed LLM node responsible for reading applicant pitches and producing plausibility scores; has no fiduciary or legal authority to grant te"))
+
+  (class :partner-recruitment-screening/ScreeningAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/plausibilityScore :partner-recruitment-screening/narrativeSummary :partner-recruitment-screening/assessedAt :partner-recruitment-screening/advisorConfidence])
+    (:invariant "PartnerGovernor decisions must always include a humanSignOff boolean; automated-only approvals are forbidden.")
+    (:meaning "Independent governance actor that reviews ScreeningAssessments, applies policy rules, and produces GovernorDecisions with explicit human sig"))
+
+  (class :partner-recruitment-screening/TerritoryGrant
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/territoryCode :partner-recruitment-screening/grantedAt :partner-recruitment-screening/governorApproved :partner-recruitment-screening/auditLedgerHash])
+    (:invariant "A TerritoryGrant may only be issued when the associated GovernorDecision has decisionOutcome='approved' AND humanSignOff=true.")
+    (:meaning "Policy layer encoding the rules and constraints under which exclusive territory rights may be granted to local operators."))
+
+  (class :partner-recruitment-screening/BusinessVertical
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/verticalName :partner-recruitment-screening/verticalDescription :partner-recruitment-screening/isActive :partner-recruitment-screening/openedAt])
+    (:invariant "Each AuditLedgerEntry.previousHash must match the entryHash of the immediately preceding entry; any break invalidates the chain.")
+    (:meaning "Immutable, hash-chained audit trail ensuring transparency and traceability of all recruitment, screening, and grant events."))
+
+  (class :partner-recruitment-screening/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/decisionOutcome :partner-recruitment-screening/decisionRationale :partner-recruitment-screening/decidedAt :partner-recruitment-screening/humanSignOff])
+    (:invariant "A ScreeningAssessment may only be created for a PartnerApplicant whose identityVerified=true.")
+    (:meaning "Pre-screening gate ensuring that only verified individuals may proceed to the ScreeningAdvisor pipeline."))
+
+  (class :partner-recruitment-screening/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:partner-recruitment-screening/DomainGovernedArtifact])
+    (:primary-key :partner-recruitment-screening/entityId)
+    (:required [:partner-recruitment-screening/entityId :partner-recruitment-screening/entryHash :partner-recruitment-screening/previousHash :partner-recruitment-screening/recordedAt :partner-recruitment-screening/eventType])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable, hash-chained entry in the audit ledger recording state transitions and governance actions."))
+
+  (relation :partner-recruitment-screening/applicantSubmittedAssessment
+    (:from :partner-recruitment-screening/PartnerApplicant)
+    (:to :partner-recruitment-screening/ScreeningAssessment)
+    (:foreign-key :partner-recruitment-screening/entityId))
+
+  (relation :partner-recruitment-screening/assessmentEvaluatedByGovernor
+    (:from :partner-recruitment-screening/ScreeningAssessment)
+    (:to :partner-recruitment-screening/GovernorDecision)
+    (:foreign-key :partner-recruitment-screening/entityId))
+
+  (relation :partner-recruitment-screening/decisionGrantedTerritory
+    (:from :partner-recruitment-screening/GovernorDecision)
+    (:to :partner-recruitment-screening/TerritoryGrant)
+    (:foreign-key :partner-recruitment-screening/entityId))
+
+  (relation :partner-recruitment-screening/territoryGrantCoversVertical
+    (:from :partner-recruitment-screening/TerritoryGrant)
+    (:to :partner-recruitment-screening/BusinessVertical)
+    (:foreign-key :partner-recruitment-screening/entityId))
+
+  (relation :partner-recruitment-screening/auditEntryRecordsEvent
+    (:from :partner-recruitment-screening/AuditLedgerEntry)
+    (:to :partner-recruitment-screening/PartnerApplicant)
+    (:foreign-key :partner-recruitment-screening/entityId))
+
+  (action :partner-recruitment-screening/submit-partner-intake
+    (:target :partner-recruitment-screening/PartnerApplicant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new PartnerApplicant record from the web intake form submission, triggering the ScreeningAdvisor pipeline."))
+
+  (action :partner-recruitment-screening/run-screening-assessment
+    (:target :partner-recruitment-screening/ScreeningAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes the sealed ScreeningAdvisor LLM node to produce a plausibility score and narrative for an applicant's pitch."))
+
+  (action :partner-recruitment-screening/approve-governor-decision
+    (:target :partner-recruitment-screening/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an explicit human sign-off approving a GovernorDecision, enabling territory grant issuance."))
+
+  (action :partner-recruitment-screening/issue-territory-grant
+    (:target :partner-recruitment-screening/TerritoryGrant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates an exclusive territory rights record for a partner after governor approval and human sign-off."))
+
+  (action :partner-recruitment-screening/append-audit-ledger-entry
+    (:target :partner-recruitment-screening/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new hash-chained entry to the immutable audit ledger recording a state transition."))
+
+)
