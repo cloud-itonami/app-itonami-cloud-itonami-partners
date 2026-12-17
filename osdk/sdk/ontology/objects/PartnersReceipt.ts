@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorDecision } from './GovernorDecision.js';
-import type { BusinessVertical } from './BusinessVertical.js';
+import type { PartnersSchemeEntry } from './PartnersSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TerritoryGrant {
+export namespace PartnersReceipt {
   export type PropertyKeys =
-    | 'auditLedgerHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorApproved'
-    | 'grantedAt'
-    | 'territoryCode'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly businessVerticals: BusinessVertical.ObjectSet;
-    readonly decision: $SingleLinkAccessor<GovernorDecision>;
+    readonly schemeEntry: $SingleLinkAccessor<PartnersSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuditLedgerHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly auditLedgerHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +58,6 @@ export namespace TerritoryGrant {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,21 +70,39 @@ export namespace TerritoryGrant {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly governorApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GrantedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly grantedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TerritoryCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly territoryCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,38 +115,44 @@ export namespace TerritoryGrant {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TerritoryGrant, TerritoryGrant.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<PartnersReceipt, PartnersReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TerritoryGrant.Props = keyof TerritoryGrant.Props,
-  > = $Osdk.Instance<TerritoryGrant, OPTIONS, K>;
+    K extends keyof PartnersReceipt.Props = keyof PartnersReceipt.Props,
+  > = $Osdk.Instance<PartnersReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TerritoryGrant.Props = keyof TerritoryGrant.Props,
+    K extends keyof PartnersReceipt.Props = keyof PartnersReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TerritoryGrant extends $ObjectTypeDefinition {
+export interface PartnersReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TerritoryGrant';
-  primaryKeyApiName: 'entityId';
+  apiName: 'PartnersReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TerritoryGrant.ObjectSet;
-    props: TerritoryGrant.Props;
-    linksType: TerritoryGrant.Links;
-    strictProps: TerritoryGrant.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TerritoryGrant';
-    description: 'An exclusive territory rights record granted to a partner after human sign-off by the PartnerGovernor.';
-    displayName: 'Territory Grant';
+    objectSet: PartnersReceipt.ObjectSet;
+    props: PartnersReceipt.Props;
+    linksType: PartnersReceipt.Links;
+    strictProps: PartnersReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'PartnersReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for PARTNERS.';
+    displayName: 'PARTNERS Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,25 +160,24 @@ export interface TerritoryGrant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      businessVerticals: $ObjectMetadata.Link<BusinessVertical, true>;
-      decision: $ObjectMetadata.Link<GovernorDecision, false>;
+      schemeEntry: $ObjectMetadata.Link<PartnersSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AuditLedgerHash'
+       *   display name: 'CanonicalTargetId'
        */
-      auditLedgerHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +193,6 @@ export interface TerritoryGrant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,21 +205,39 @@ export interface TerritoryGrant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      governorApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GrantedAt'
+       *   display name: 'ReceiptId'
        */
-      grantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TerritoryCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      territoryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,22 +250,28 @@ export interface TerritoryGrant extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TerritoryGrant';
+    rid: 'ri.PartnersReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TerritoryGrant = {
+export const PartnersReceipt = {
   type: 'object',
-  apiName: 'TerritoryGrant',
+  apiName: 'PartnersReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TerritoryGrant',
+    rid: 'ri.PartnersReceipt',
   },
-} satisfies TerritoryGrant & { internalDoNotUseMetadata: { rid: string } } as TerritoryGrant;
+} satisfies PartnersReceipt & { internalDoNotUseMetadata: { rid: string } } as PartnersReceipt;
