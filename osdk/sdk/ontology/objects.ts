@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { BusinessVertical } from './objects/BusinessVertical.js';
-export { GovernorDecision } from './objects/GovernorDecision.js';
-export { PartnerApplicant } from './objects/PartnerApplicant.js';
-export { ScreeningAssessment } from './objects/ScreeningAssessment.js';
-export { TerritoryGrant } from './objects/TerritoryGrant.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
+export { PartnersConceptNode } from './objects/PartnersConceptNode.js';
+export { PartnersCrosswalkEdge } from './objects/PartnersCrosswalkEdge.js';
+export { PartnersReceipt } from './objects/PartnersReceipt.js';
+export { PartnersSchemeEntry } from './objects/PartnersSchemeEntry.js';
